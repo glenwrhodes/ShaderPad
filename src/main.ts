@@ -1,10 +1,10 @@
 // Shader Pad — © 2026 Tiny Moosh Games Inc.
 // Wires the code pane to the renderer and exposes window.shaderPad for scripted capture.
 
-import { DEFAULT_SHADER } from "./defaultShader";
 import { createEditor } from "./editor";
 import { errorsByLine, parseCompileLog, type GlslError } from "./glslErrors";
 import { bindPointer, createMouse } from "./mouse";
+import { findPreset, PRESETS } from "./presets";
 import { createRenderer, type CompileResult } from "./renderer";
 import { HEADER, HEADER_LINES } from "./shaderSource";
 
@@ -23,6 +23,12 @@ export interface ShaderPadHook {
   compile(): PadCompileResult;
   /** Result of the most recent compile attempt (its `id` increments each time). */
   readonly lastCompile: PadCompileResult;
+  /** The presets in picker order. */
+  readonly presets: { id: string; name: string }[];
+  /** The preset chosen in the picker (edits to its code don't change this). */
+  readonly presetId: string;
+  /** Choose a preset as if picked in the picker: loads its code and compiles it. */
+  loadPreset(id: string): PadCompileResult;
 }
 
 declare global {
@@ -74,8 +80,24 @@ const editor = createEditor(
   },
   compile,
 );
-editor.setSource(DEFAULT_SHADER);
-compile(DEFAULT_SHADER);
+
+// Preset picker: choosing one replaces the editor's code and compiles it.
+const picker = document.getElementById("preset") as HTMLSelectElement;
+for (const p of PRESETS) picker.add(new Option(p.name, p.id));
+
+function loadPreset(id: string): PadCompileResult {
+  const preset = findPreset(id);
+  if (!preset) throw new Error(`No preset "${id}". Known: ${PRESETS.map((p) => p.id).join(", ")}`);
+  picker.value = preset.id;
+  editor.setSource(preset.source);
+  textarea.scrollTop = 0;
+  textarea.scrollLeft = 0;
+  return compile(preset.source);
+}
+
+picker.addEventListener("change", () => loadPreset(picker.value));
+
+loadPreset(PRESETS[0].id);
 renderer.start();
 
 window.shaderPad = {
@@ -88,4 +110,9 @@ window.shaderPad = {
   get lastCompile() {
     return lastCompile;
   },
+  presets: PRESETS.map(({ id, name }) => ({ id, name })),
+  get presetId() {
+    return picker.value;
+  },
+  loadPreset,
 };

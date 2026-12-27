@@ -10,7 +10,13 @@
     <canvas id="stage"></canvas>
     <section id="pane" aria-label="Shader code">
       <header class="pane-head">
-        <span class="pane-title">Shader Pad</span>
+        <div class="pane-bar">
+          <span class="pane-title">Shader Pad</span>
+          <label class="preset-label">
+            <span>Preset</span>
+            <select id="preset"></select>
+          </label>
+        </div>
         <pre class="pane-header-code" id="header-code" title="Added above your code automatically"></pre>
       </header>
       <div class="editor">

@@ -1,0 +1,21 @@
+// Shader Pad — © 2026 Tiny Moosh Games Inc.
+// The preset shaders, in picker order. The first one is shown when the page opens.
+
+import { gradient } from "./gradient";
+import { plasma } from "./plasma";
+import { ripples } from "./ripples";
+
+export interface Preset {
+  /** Stable key, used by the picker and window.shaderPad.loadPreset. */
+  id: string;
+  /** Label shown in the picker. */
+  name: string;
+  /** The code that goes in the editor (the header is added automatically). */
+  source: string;
+}
+
+export const PRESETS: readonly Preset[] = [gradient, plasma, ripples];
+
+export function findPreset(id: string): Preset | undefined {
+  return PRESETS.find((p) => p.id === id);
+}

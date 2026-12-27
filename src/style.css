@@ -39,6 +39,51 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+.pane-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preset-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 12px/1 system-ui, sans-serif;
+  color: #6b7486;
+}
+
+#preset {
+  appearance: none;
+  min-width: 11em;
+  padding: 6px 28px 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  /* small chevron drawn with two gradients, so no image file is needed */
+  background:
+    linear-gradient(45deg, transparent 50%, #9fb4ff 50%) right 14px center / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, #9fb4ff 50%) right 9px center / 5px 5px no-repeat,
+    rgba(255, 255, 255, 0.06);
+  color: #e3e7ee;
+  font: 13px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#preset:hover {
+  border-color: rgba(159, 180, 255, 0.45);
+}
+
+#preset:focus-visible {
+  outline: 2px solid rgba(159, 180, 255, 0.6);
+  outline-offset: 1px;
+}
+
+#preset option {
+  background: #151821;
+  color: #e3e7ee;
+}
+
 .pane-title {
   font: 600 13px/1 system-ui, sans-serif;
   letter-spacing: 0.08em;
