@@ -4,8 +4,19 @@ import { findPreset, PRESETS } from "../src/presets";
 // Compiling needs WebGL, so that is checked in the browser (scripts/check-presets.mjs).
 // These tests catch mistakes in the list itself.
 describe("PRESETS", () => {
-  it("starts with the gradient", () => {
-    expect(PRESETS[0].id).toBe("gradient");
+  it("has the ten presets in picker order, starting with the gradient", () => {
+    expect(PRESETS.map((p) => p.id)).toEqual([
+      "gradient",
+      "plasma",
+      "ripples",
+      "sphere",
+      "mandelbrot",
+      "voronoi",
+      "clouds",
+      "tunnel",
+      "starfield",
+      "truchet",
+    ]);
   });
 
   it("has unique ids and non-empty names", () => {
@@ -22,10 +33,10 @@ describe("PRESETS", () => {
   });
 
   it("keeps every line within 60 characters so it fits the pane at 1280px wide", () => {
-    for (const p of PRESETS) {
-      const long = p.source.split("\n").flatMap((l, i) => (l.length > 60 ? [`${p.id}:${i + 1} (${l.length})`] : []));
-      expect(long).toEqual([]);
-    }
+    const long = PRESETS.flatMap((p) =>
+      p.source.split("\n").flatMap((l, i) => (l.length > 60 ? [`${p.id}:${i + 1} (${l.length})`] : [])),
+    );
+    expect(long).toEqual([]);
   });
 
   // Measured: the pane shows 36 full lines at 1920x1080; 34 leaves two lines of headroom.

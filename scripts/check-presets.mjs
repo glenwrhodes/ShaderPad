@@ -7,8 +7,10 @@ import { join } from "node:path";
 import { openApp } from "./headless.mjs";
 
 const dir = process.argv[2] ?? tmpdir();
-// Points on the picture, right of the code pane.
-const PROBES = { p1: [760, 120], p2: [1000, 300], p3: [1200, 600], p4: [900, 520], p5: [850, 330] };
+// A grid of 48 points on the picture, right of the code pane. A grid (rather than a few
+// hand-picked points) also catches motion in sparse presets like the starfield.
+const PROBES = {};
+for (let gx = 0; gx < 8; gx++) for (let gy = 0; gy < 6; gy++) PROBES[`g${gx}_${gy}`] = [680 + gx * 80, 50 + gy * 120];
 
 const checks = [];
 const check = (name, pass, detail) => checks.push({ name, pass: Boolean(pass), ...(detail !== undefined && { detail }) });
