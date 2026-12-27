@@ -7,8 +7,11 @@ import { join } from "node:path";
 
 // Use Playwright's own browser if present; otherwise reuse any cached headless shell,
 // otherwise fall back to the installed Edge (headless).
-function launchOptions() {
-  const base = { headless: true, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] };
+// Checks render in software (SwiftShader) so results don't depend on the machine's GPU;
+// `gpu: true` renders on the real GPU through ANGLE (still headless), for screenshots.
+function launchOptions({ gpu = false } = {}) {
+  const args = gpu ? ["--use-angle=default", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
+  const base = { headless: true, args };
   if (existsSync(chromium.executablePath())) return base;
   const cache = join(process.env.LOCALAPPDATA ?? "", "ms-playwright");
   const shells = existsSync(cache) ? readdirSync(cache).filter((d) => d.startsWith("chromium_headless_shell-")).sort().reverse() : [];
@@ -19,12 +22,15 @@ function launchOptions() {
   return { ...base, channel: "msedge" };
 }
 
-/** Starts the app and returns { page, url, errors, sample, close }. `scale` = devicePixelRatio. */
-export async function openApp({ width = 1280, height = 720, scale = 1 } = {}) {
+/**
+ * Starts the app and returns { page, url, errors, sample, close }.
+ * `scale` = devicePixelRatio; `gpu` = render on the real GPU instead of in software.
+ */
+export async function openApp({ width = 1280, height = 720, scale = 1, gpu = false } = {}) {
   const server = await createServer({ server: { port: 5199, strictPort: false }, logLevel: "error" });
   await server.listen();
   const url = server.resolvedUrls.local[0];
-  const browser = await chromium.launch(launchOptions());
+  const browser = await chromium.launch(launchOptions({ gpu }));
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

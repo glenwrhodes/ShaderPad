@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "description": "Shader Pad: a live GLSL playground. © 2026 Tiny Moosh Games Inc.",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "prestart": "node scripts/ensure-deps.mjs",
     "start": "vite",
@@ -16,7 +19,9 @@
     "check:mouse": "node scripts/check-mouse.mjs",
     "check:presets": "node scripts/check-presets.mjs",
     "check:uniforms": "node scripts/check-uniforms.mjs",
-    "check:polish": "node scripts/check-polish.mjs"
+    "check:polish": "node scripts/check-polish.mjs",
+    "check": "npm run check:editor && npm run check:mouse && npm run check:presets && npm run check:uniforms && npm run check:polish",
+    "capture:readme": "node scripts/capture-readme.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1",
