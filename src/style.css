@@ -13,3 +13,83 @@ body {
   height: 100vh;
   display: block;
 }
+
+/* Code pane: dark glass over the left side of the shader. */
+#pane {
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  position: fixed;
+  top: 16px;
+  bottom: 16px;
+  left: 16px;
+  width: min(44vw, 620px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(10, 12, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  color: #e3e7ee;
+  overflow: hidden;
+}
+
+.pane-head {
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pane-title {
+  font: 600 13px/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9fb4ff;
+}
+
+.pane-header-code {
+  margin: 8px 0 0;
+  font: 12px/1.45 var(--mono);
+  color: #6b7486;
+  white-space: pre;
+}
+
+#code {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  caret-color: #9fb4ff;
+  font: 15px/1.55 var(--mono);
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+
+#code::selection {
+  background: rgba(159, 180, 255, 0.3);
+}
+
+.pane-status {
+  padding: 8px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font: 12px/1.4 system-ui, sans-serif;
+  color: #8a93a5;
+}
+
+.pane-status.ok::before,
+.pane-status.fail::before {
+  content: "●";
+  margin-right: 6px;
+}
+
+.pane-status.ok::before {
+  color: #5fd38d;
+}
+
+.pane-status.fail::before {
+  color: #f0a04b;
+}

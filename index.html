@@ -8,6 +8,14 @@
   </head>
   <body>
     <canvas id="stage"></canvas>
+    <section id="pane" aria-label="Shader code">
+      <header class="pane-head">
+        <span class="pane-title">Shader Pad</span>
+        <pre class="pane-header-code" id="header-code" title="Added above your code automatically"></pre>
+      </header>
+      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Fragment shader source"></textarea>
+      <footer class="pane-status" id="status" role="status"></footer>
+    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
