@@ -7,7 +7,7 @@ describe("buildFragmentSource", () => {
   });
 
   it("declares the uniforms and output the user code relies on", () => {
-    for (const decl of ["uniform float uTime;", "uniform vec2 uResolution;", "out vec4 fragColor;"]) {
+    for (const decl of ["uniform float uTime;", "uniform vec2 uResolution;", "uniform vec3 uMouse;", "out vec4 fragColor;"]) {
       expect(HEADER).toContain(decl);
     }
   });

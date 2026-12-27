@@ -3,6 +3,7 @@
 // A failed compile leaves the previous working program on screen.
 
 import { createClock } from "./clock";
+import type { Mouse } from "./mouse";
 import { buildFragmentSource } from "./shaderSource";
 
 export interface CompileResult {
@@ -32,9 +33,10 @@ interface Active {
   program: WebGLProgram;
   uTime: WebGLUniformLocation | null;
   uResolution: WebGLUniformLocation | null;
+  uMouse: WebGLUniformLocation | null;
 }
 
-export function createRenderer(canvas: HTMLCanvasElement): Renderer {
+export function createRenderer(canvas: HTMLCanvasElement, mouse: Mouse): Renderer {
   const gl = canvas.getContext("webgl2");
   if (!gl) throw new Error("WebGL2 is not available in this browser");
 
@@ -77,6 +79,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       program,
       uTime: gl!.getUniformLocation(program, "uTime"),
       uResolution: gl!.getUniformLocation(program, "uResolution"),
+      uMouse: gl!.getUniformLocation(program, "uMouse"),
     };
     return { ok: true, log: "", id };
   }
@@ -95,6 +98,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       gl!.useProgram(active.program);
       gl!.uniform2f(active.uResolution, w, h);
       gl!.uniform1f(active.uTime, clock.seconds(now));
+      gl!.uniform3f(active.uMouse, ...mouse.uniform(w, h));
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
     requestAnimationFrame(frame);

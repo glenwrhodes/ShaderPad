@@ -4,6 +4,7 @@
 import { DEFAULT_SHADER } from "./defaultShader";
 import { createEditor } from "./editor";
 import { errorsByLine, parseCompileLog, type GlslError } from "./glslErrors";
+import { bindPointer, createMouse } from "./mouse";
 import { createRenderer, type CompileResult } from "./renderer";
 import { HEADER, HEADER_LINES } from "./shaderSource";
 
@@ -37,7 +38,10 @@ const statusText = document.getElementById("status-text") as HTMLElement;
 const statusNote = document.getElementById("status-note") as HTMLElement;
 (document.getElementById("header-code") as HTMLElement).textContent = HEADER.trimEnd();
 
-const renderer = createRenderer(canvas);
+// The pane sits above the canvas, so only pointer movement over the picture moves uMouse.
+const mouse = createMouse();
+bindPointer(canvas, mouse);
+const renderer = createRenderer(canvas, mouse);
 let lastCompile: PadCompileResult;
 
 /** One-line summary for the status bar: the first error in full, plus how many more. */

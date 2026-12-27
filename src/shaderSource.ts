@@ -6,6 +6,7 @@ export const HEADER = `#version 300 es
 precision highp float;
 uniform float uTime;
 uniform vec2 uResolution;
+uniform vec3 uMouse;
 out vec4 fragColor;
 `;
 

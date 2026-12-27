@@ -19,13 +19,13 @@ function launchOptions() {
   return { ...base, channel: "msedge" };
 }
 
-/** Starts the app and returns { page, url, errors, sample, close }. */
-export async function openApp({ width = 1280, height = 720 } = {}) {
+/** Starts the app and returns { page, url, errors, sample, close }. `scale` = devicePixelRatio. */
+export async function openApp({ width = 1280, height = 720, scale = 1 } = {}) {
   const server = await createServer({ server: { port: 5199, strictPort: false }, logLevel: "error" });
   await server.listen();
   const url = server.resolvedUrls.local[0];
   const browser = await chromium.launch(launchOptions());
-  const page = await browser.newPage({ viewport: { width, height } });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -36,7 +36,7 @@ export async function openApp({ width = 1280, height = 720 } = {}) {
   // `points` is { name: [x, y] } in CSS pixels; returns { name: [r, g, b] }.
   const sample = (png, points) =>
     page.evaluate(
-      async ({ dataUrl, points }) => {
+      async ({ dataUrl, points, scale }) => {
         const img = new Image();
         img.src = dataUrl;
         await img.decode();
@@ -47,11 +47,13 @@ export async function openApp({ width = 1280, height = 720 } = {}) {
         ctx.drawImage(img, 0, 0);
         const out = {};
         for (const [name, [x, y]] of Object.entries(points)) {
-          out[name] = Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
+          const px = Math.min(img.width - 1, Math.round(x * scale));
+          const py = Math.min(img.height - 1, Math.round(y * scale));
+          out[name] = Array.from(ctx.getImageData(px, py, 1, 1).data.slice(0, 3));
         }
         return out;
       },
-      { dataUrl: "data:image/png;base64," + png.toString("base64"), points },
+      { dataUrl: "data:image/png;base64," + png.toString("base64"), points, scale },
     );
 
   const close = async () => {
