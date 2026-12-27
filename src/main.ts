@@ -3,10 +3,12 @@
 
 import { createEditor } from "./editor";
 import { errorsByLine, parseCompileLog, type GlslError } from "./glslErrors";
+import { createHeaderView } from "./headerView";
 import { bindPointer, createMouse } from "./mouse";
 import { findPreset, PRESETS } from "./presets";
 import { createRenderer, type CompileResult } from "./renderer";
 import { HEADER, HEADER_LINES } from "./shaderSource";
+import type { UniformValues } from "./uniformReadout";
 
 /** A compile result with the log read into errors on editor lines. */
 export interface PadCompileResult extends CompileResult {
@@ -29,6 +31,8 @@ export interface ShaderPadHook {
   readonly presetId: string;
   /** Choose a preset as if picked in the picker: loads its code and compiles it. */
   loadPreset(id: string): PadCompileResult;
+  /** The uniform values sent to the shader on the most recent frame. */
+  readonly uniforms: UniformValues;
 }
 
 declare global {
@@ -42,12 +46,14 @@ const textarea = document.getElementById("code") as HTMLTextAreaElement;
 const status = document.getElementById("status") as HTMLElement;
 const statusText = document.getElementById("status-text") as HTMLElement;
 const statusNote = document.getElementById("status-note") as HTMLElement;
-(document.getElementById("header-code") as HTMLElement).textContent = HEADER.trimEnd();
 
 // The pane sits above the canvas, so only pointer movement over the picture moves uMouse.
 const mouse = createMouse();
 bindPointer(canvas, mouse);
 const renderer = createRenderer(canvas, mouse);
+
+// The header lines, with each uniform's live value beside it.
+createHeaderView(document.getElementById("header-code") as HTMLElement, HEADER, () => renderer.uniforms());
 let lastCompile: PadCompileResult;
 
 /** One-line summary for the status bar: the first error in full, plus how many more. */
@@ -115,4 +121,7 @@ window.shaderPad = {
     return picker.value;
   },
   loadPreset,
+  get uniforms() {
+    return renderer.uniforms();
+  },
 };

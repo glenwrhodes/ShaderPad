@@ -14,7 +14,8 @@
     "screenshot": "node scripts/screenshot.mjs",
     "check:editor": "node scripts/check-editor.mjs",
     "check:mouse": "node scripts/check-mouse.mjs",
-    "check:presets": "node scripts/check-presets.mjs"
+    "check:presets": "node scripts/check-presets.mjs",
+    "check:uniforms": "node scripts/check-uniforms.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1",

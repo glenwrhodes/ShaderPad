@@ -5,6 +5,7 @@
 import { createClock } from "./clock";
 import type { Mouse } from "./mouse";
 import { buildFragmentSource } from "./shaderSource";
+import type { UniformValues } from "./uniformReadout";
 
 export interface CompileResult {
   /** True if the new shader compiled and linked and is now on screen. */
@@ -20,6 +21,8 @@ export interface Renderer {
   compile(userSource: string): CompileResult;
   /** Start drawing every frame. */
   start(): void;
+  /** The uniform values sent on the most recent frame (a copy). */
+  uniforms(): UniformValues;
 }
 
 const VERTEX_SRC = `#version 300 es
@@ -51,6 +54,7 @@ export function createRenderer(canvas: HTMLCanvasElement, mouse: Mouse): Rendere
   let active: Active | null = null;
   let compileCount = 0;
   const clock = createClock(performance.now());
+  let sent: UniformValues = { uTime: 0, uResolution: [canvas.width, canvas.height], uMouse: [0, 0, 0] };
 
   function compile(userSource: string): CompileResult {
     const id = ++compileCount;
@@ -94,11 +98,12 @@ export function createRenderer(canvas: HTMLCanvasElement, mouse: Mouse): Rendere
       canvas.height = h;
     }
     gl!.viewport(0, 0, w, h);
+    sent = { uTime: clock.seconds(now), uResolution: [w, h], uMouse: mouse.uniform(w, h) };
     if (active) {
       gl!.useProgram(active.program);
-      gl!.uniform2f(active.uResolution, w, h);
-      gl!.uniform1f(active.uTime, clock.seconds(now));
-      gl!.uniform3f(active.uMouse, ...mouse.uniform(w, h));
+      gl!.uniform2f(active.uResolution, ...sent.uResolution);
+      gl!.uniform1f(active.uTime, sent.uTime);
+      gl!.uniform3f(active.uMouse, ...sent.uMouse);
       gl!.drawArrays(gl!.TRIANGLES, 0, 3);
     }
     requestAnimationFrame(frame);
@@ -107,5 +112,6 @@ export function createRenderer(canvas: HTMLCanvasElement, mouse: Mouse): Rendere
   return {
     compile,
     start: () => requestAnimationFrame(frame),
+    uniforms: () => ({ uTime: sent.uTime, uResolution: [...sent.uResolution], uMouse: [...sent.uMouse] }),
   };
 }

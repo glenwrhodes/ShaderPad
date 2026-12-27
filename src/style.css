@@ -98,6 +98,20 @@ body {
   white-space: pre;
 }
 
+.pane-header-code .hrow {
+  display: block;
+}
+
+/* Live uniform values beside their declarations. */
+.pane-header-code .uval {
+  color: #9fb4ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.pane-header-code .uval.pressed {
+  color: #ffd27a;
+}
+
 /* Editor: gutter | (backdrop under a transparent textarea).
    Gutter rows, backdrop rows and textarea lines share one fixed line height and top padding,
    so they stay aligned; scrolling is mirrored onto the gutter and backdrop in editor.ts. */
