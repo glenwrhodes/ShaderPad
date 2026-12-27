@@ -1,6 +1,7 @@
 // Shader Pad — © 2026 Tiny Moosh Games Inc.
 // Wires the code pane to the renderer and exposes window.shaderPad for scripted capture.
 
+import { createControls } from "./controls";
 import { createEditor } from "./editor";
 import { errorsByLine, parseCompileLog, type GlslError } from "./glslErrors";
 import { createHeaderView } from "./headerView";
@@ -33,6 +34,18 @@ export interface ShaderPadHook {
   loadPreset(id: string): PadCompileResult;
   /** The uniform values sent to the shader on the most recent frame. */
   readonly uniforms: UniformValues;
+  /** Freeze uTime (same as the Pause button). */
+  pause(): void;
+  /** Carry on from the frozen uTime (same as Play). */
+  resume(): void;
+  /** uTime back to 0 (same as Reset); stays paused if paused. */
+  resetTime(): void;
+  readonly paused: boolean;
+  /** Frames per second, averaged over the last second. */
+  readonly fps: number;
+  /** Hide or show the code pane (same as the H key). */
+  setPaneHidden(hidden: boolean): void;
+  readonly paneHidden: boolean;
 }
 
 declare global {
@@ -54,6 +67,8 @@ const renderer = createRenderer(canvas, mouse);
 
 // The header lines, with each uniform's live value beside it.
 createHeaderView(document.getElementById("header-code") as HTMLElement, HEADER, () => renderer.uniforms());
+// Pause / Reset / Hide (and the H key), plus the FPS and time readout.
+const controls = createControls(renderer);
 let lastCompile: PadCompileResult;
 
 /** One-line summary for the status bar: the first error in full, plus how many more. */
@@ -123,5 +138,22 @@ window.shaderPad = {
   loadPreset,
   get uniforms() {
     return renderer.uniforms();
+  },
+  pause: () => {
+    if (!renderer.paused) controls.togglePause();
+  },
+  resume: () => {
+    if (renderer.paused) controls.togglePause();
+  },
+  resetTime: () => (document.getElementById("reset") as HTMLButtonElement).click(),
+  get paused() {
+    return renderer.paused;
+  },
+  get fps() {
+    return renderer.fps();
+  },
+  setPaneHidden: (hidden: boolean) => controls.setPaneHidden(hidden),
+  get paneHidden() {
+    return controls.paneHidden;
   },
 };

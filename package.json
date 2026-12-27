@@ -15,7 +15,8 @@
     "check:editor": "node scripts/check-editor.mjs",
     "check:mouse": "node scripts/check-mouse.mjs",
     "check:presets": "node scripts/check-presets.mjs",
-    "check:uniforms": "node scripts/check-uniforms.mjs"
+    "check:uniforms": "node scripts/check-uniforms.mjs",
+    "check:polish": "node scripts/check-polish.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1",

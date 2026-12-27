@@ -3,6 +3,7 @@
 // A failed compile leaves the previous working program on screen.
 
 import { createClock } from "./clock";
+import { createFpsMeter } from "./fps";
 import type { Mouse } from "./mouse";
 import { buildFragmentSource } from "./shaderSource";
 import type { UniformValues } from "./uniformReadout";
@@ -23,6 +24,15 @@ export interface Renderer {
   start(): void;
   /** The uniform values sent on the most recent frame (a copy). */
   uniforms(): UniformValues;
+  /** Freeze uTime at its current value (frames keep drawing, so the mouse still works). */
+  pause(): void;
+  /** Carry on from the frozen value. */
+  resume(): void;
+  /** uTime back to 0; stays paused if paused. */
+  resetTime(): void;
+  readonly paused: boolean;
+  /** Frames drawn per second, averaged over the last second. */
+  fps(): number;
 }
 
 const VERTEX_SRC = `#version 300 es
@@ -54,6 +64,9 @@ export function createRenderer(canvas: HTMLCanvasElement, mouse: Mouse): Rendere
   let active: Active | null = null;
   let compileCount = 0;
   const clock = createClock(performance.now());
+  const meter = createFpsMeter();
+  // Time controls act at the last drawn frame, so a frozen uTime is exactly what is on screen.
+  let lastFrame = performance.now();
   let sent: UniformValues = { uTime: 0, uResolution: [canvas.width, canvas.height], uMouse: [0, 0, 0] };
 
   function compile(userSource: string): CompileResult {
@@ -89,6 +102,8 @@ export function createRenderer(canvas: HTMLCanvasElement, mouse: Mouse): Rendere
   }
 
   function frame(now: number): void {
+    lastFrame = now;
+    meter.tick(now);
     // Match the drawing buffer to the displayed size in device pixels.
     const dpr = window.devicePixelRatio || 1;
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
@@ -113,5 +128,15 @@ export function createRenderer(canvas: HTMLCanvasElement, mouse: Mouse): Rendere
     compile,
     start: () => requestAnimationFrame(frame),
     uniforms: () => ({ uTime: sent.uTime, uResolution: [...sent.uResolution], uMouse: [...sent.uMouse] }),
+    pause: () => clock.pause(lastFrame),
+    resume: () => clock.resume(lastFrame),
+    resetTime: () => {
+      clock.reset(lastFrame);
+      sent = { ...sent, uTime: 0 }; // show 0 straight away, before the next frame
+    },
+    get paused() {
+      return clock.paused;
+    },
+    fps: () => meter.fps(),
   };
 }

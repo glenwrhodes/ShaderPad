@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Shader Pad</title>
+    <meta name="copyright" content="© 2026 Tiny Moosh Games Inc." />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -12,6 +13,11 @@
       <header class="pane-head">
         <div class="pane-bar">
           <span class="pane-title">Shader Pad</span>
+          <div class="pane-tools">
+            <button type="button" class="tool" id="pause" title="Pause or resume uTime">Pause</button>
+            <button type="button" class="tool" id="reset" title="Set uTime back to 0">Reset</button>
+            <button type="button" class="tool" id="hide" title="Hide the code pane (H)">Hide <kbd>H</kbd></button>
+          </div>
           <label class="preset-label">
             <span>Preset</span>
             <select id="preset"></select>
@@ -29,8 +35,12 @@
       <footer class="pane-status" id="status" role="status">
         <span class="status-text" id="status-text"></span>
         <span class="status-note" id="status-note"></span>
+        <span class="status-meter" id="meter"></span>
       </footer>
+      <div class="pane-copyright">© 2026 Tiny Moosh Games Inc.</div>
     </section>
+    <!-- Only visible on hover/focus while the pane is hidden, so it stays out of clean shots. -->
+    <button type="button" class="show-pane" id="show-pane" title="Show the code pane (H)">Show code <kbd>H</kbd></button>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
