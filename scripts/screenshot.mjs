@@ -32,11 +32,9 @@ try {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto(url);
-  await page.waitForTimeout(500);
-  const png = await page.screenshot({ path: out });
   // Sample pixels from the screenshot itself (what the user actually sees).
   // A WebGL canvas can't be read back after it is presented, so don't read the canvas.
-  const samples = await page.evaluate(async (dataUrl) => {
+  const sample = (png) => page.evaluate(async (dataUrl) => {
     const img = new Image();
     img.src = dataUrl;
     await img.decode();
@@ -48,7 +46,15 @@ try {
     const W = img.width - 1, H = img.height - 1;
     return { size: [img.width, img.height], topLeft: at(0, 0), topRight: at(W, 0), bottomLeft: at(0, H), bottomRight: at(W, H), centre: at(W >> 1, H >> 1) };
   }, "data:image/png;base64," + png.toString("base64"));
-  console.log(JSON.stringify({ url, out, errors, samples }, null, 2));
+
+  // Two shots two seconds apart: the second shows whether the picture is animating.
+  const outLater = out.replace(/\.png$/i, "") + "-later.png";
+  await page.waitForTimeout(500);
+  const first = await sample(await page.screenshot({ path: out }));
+  await page.waitForTimeout(2000);
+  const later = await sample(await page.screenshot({ path: outLater }));
+  const animating = JSON.stringify(first.centre) !== JSON.stringify(later.centre);
+  console.log(JSON.stringify({ url, shots: [out, outLater], errors, first, later, animating }, null, 2));
   if (errors.length) process.exitCode = 1;
 } finally {
   await browser.close();

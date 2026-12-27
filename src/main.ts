@@ -1,5 +1,7 @@
 // Shader Pad — © 2026 Tiny Moosh Games Inc.
-// Step 0: one full-window canvas drawn by a single fragment shader.
+// Step 1: a full-window fragment shader redrawn every frame, animated by uTime.
+
+import { createClock } from "./clock";
 
 const VERTEX_SRC = `#version 300 es
 // One triangle that covers the whole screen; no vertex buffer needed.
@@ -11,10 +13,15 @@ void main() {
 const FRAGMENT_SRC = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
+uniform float uTime;
 out vec4 fragColor;
 void main() {
-  vec2 uv = gl_FragCoord.xy / uResolution; // 0..1, origin bottom-left
-  fragColor = vec4(uv.x, uv.y, 0.0, 1.0);  // red rightwards, green upwards
+  vec2 uv = gl_FragCoord.xy / uResolution;  // 0..1, origin bottom-left
+  vec3 base = vec3(uv.x, uv.y, 0.0);        // red rightwards, green upwards
+  // Each channel drifts on its own slow sine wave, offset across the screen,
+  // so the gradient keeps its shape while its colours cycle.
+  vec3 wave = 0.5 + 0.5 * sin(uTime * vec3(0.30, 0.23, 0.37) + vec3(uv.x, uv.y, uv.x + uv.y) * 3.1416 + vec3(0.0, 2.1, 4.2));
+  fragColor = vec4(mix(base, wave, 0.55), 1.0);
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
@@ -44,9 +51,12 @@ if (!gl) throw new Error("WebGL2 is not available in this browser");
 
 const program = link(gl, VERTEX_SRC, FRAGMENT_SRC);
 const uResolution = gl.getUniformLocation(program, "uResolution");
+const uTime = gl.getUniformLocation(program, "uTime");
 gl.bindVertexArray(gl.createVertexArray());
 
-function draw(): void {
+const clock = createClock(performance.now());
+
+function frame(now: number): void {
   // Match the drawing buffer to the displayed size in device pixels.
   const dpr = window.devicePixelRatio || 1;
   const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
@@ -58,8 +68,10 @@ function draw(): void {
   gl!.viewport(0, 0, w, h);
   gl!.useProgram(program);
   gl!.uniform2f(uResolution, w, h);
+  gl!.uniform1f(uTime, clock.seconds(now));
   gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+  requestAnimationFrame(frame);
 }
 
-window.addEventListener("resize", draw);
-draw();
+// Size is checked every frame, so window resizes need no separate listener.
+requestAnimationFrame(frame);
