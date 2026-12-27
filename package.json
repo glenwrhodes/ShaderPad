@@ -1,0 +1,20 @@
+{
+  "name": "shader-pad",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Shader Pad: a live GLSL playground. © 2026 Tiny Moosh Games Inc.",
+  "type": "module",
+  "scripts": {
+    "prestart": "node scripts/ensure-deps.mjs",
+    "start": "vite",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "screenshot": "node scripts/screenshot.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
