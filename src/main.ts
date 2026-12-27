@@ -3,19 +3,25 @@
 
 import { DEFAULT_SHADER } from "./defaultShader";
 import { createEditor } from "./editor";
+import { errorsByLine, parseCompileLog, type GlslError } from "./glslErrors";
 import { createRenderer, type CompileResult } from "./renderer";
-import { HEADER } from "./shaderSource";
+import { HEADER, HEADER_LINES } from "./shaderSource";
+
+/** A compile result with the log read into errors on editor lines. */
+export interface PadCompileResult extends CompileResult {
+  errors: GlslError[];
+}
 
 /** Hook for capture scripts and the browser console. */
 export interface ShaderPadHook {
   /** The code currently in the editor (without the automatic header). */
   getSource(): string;
   /** Put code in the editor and compile it straight away; returns the result. */
-  setSource(source: string): CompileResult;
+  setSource(source: string): PadCompileResult;
   /** Compile whatever is in the editor now. */
-  compile(): CompileResult;
+  compile(): PadCompileResult;
   /** Result of the most recent compile attempt (its `id` increments each time). */
-  readonly lastCompile: CompileResult;
+  readonly lastCompile: PadCompileResult;
 }
 
 declare global {
@@ -27,27 +33,50 @@ declare global {
 const canvas = document.getElementById("stage") as HTMLCanvasElement;
 const textarea = document.getElementById("code") as HTMLTextAreaElement;
 const status = document.getElementById("status") as HTMLElement;
+const statusText = document.getElementById("status-text") as HTMLElement;
+const statusNote = document.getElementById("status-note") as HTMLElement;
 (document.getElementById("header-code") as HTMLElement).textContent = HEADER.trimEnd();
 
 const renderer = createRenderer(canvas);
-let lastCompile: CompileResult;
+let lastCompile: PadCompileResult;
 
-function compile(source: string): CompileResult {
-  lastCompile = renderer.compile(source);
-  status.className = "pane-status " + (lastCompile.ok ? "ok" : "fail");
-  status.textContent = lastCompile.ok ? "Compiled" : "Doesn't compile — still showing the last working shader";
-  if (!lastCompile.ok) console.warn("[shader-pad] compile failed\n" + lastCompile.log);
+/** One-line summary for the status bar: the first error in full, plus how many more. */
+function describeErrors(errors: GlslError[]): string {
+  if (errors.length === 0) return "Doesn't compile";
+  const first = errors[0];
+  const where = first.line === null ? "" : `Line ${first.line}: `;
+  const more = errors.length > 1 ? `  (+${errors.length - 1} more)` : "";
+  return where + first.message + more;
+}
+
+function compile(source: string): PadCompileResult {
+  const result = renderer.compile(source);
+  const errors = result.ok ? [] : parseCompileLog(result.log, { headerLines: HEADER_LINES, lineCount: source.split("\n").length });
+  lastCompile = { ...result, errors };
+
+  editor.setErrors(errorsByLine(errors));
+  status.className = "pane-status " + (result.ok ? "ok" : "fail");
+  statusText.textContent = result.ok ? "Compiled" : describeErrors(errors);
+  statusText.title = result.ok ? "" : errors.map((e) => (e.line ? `Line ${e.line}: ` : "") + e.message).join("\n");
+  statusNote.textContent = result.ok ? "" : "last working shader still running";
   return lastCompile;
 }
 
-const editor = createEditor(textarea, compile);
+const editor = createEditor(
+  {
+    textarea,
+    gutter: document.getElementById("gutter") as HTMLElement,
+    backdrop: document.getElementById("backdrop") as HTMLElement,
+  },
+  compile,
+);
 editor.setSource(DEFAULT_SHADER);
 compile(DEFAULT_SHADER);
 renderer.start();
 
 window.shaderPad = {
   getSource: () => editor.getSource(),
-  setSource(source: string): CompileResult {
+  setSource(source: string): PadCompileResult {
     editor.setSource(source);
     return compile(source);
   },

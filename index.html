@@ -13,8 +13,17 @@
         <span class="pane-title">Shader Pad</span>
         <pre class="pane-header-code" id="header-code" title="Added above your code automatically"></pre>
       </header>
-      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Fragment shader source"></textarea>
-      <footer class="pane-status" id="status" role="status"></footer>
+      <div class="editor">
+        <div class="gutter" aria-hidden="true"><div class="gutter-inner" id="gutter"></div></div>
+        <div class="code-wrap">
+          <div class="backdrop" aria-hidden="true"><div class="backdrop-inner" id="backdrop"></div></div>
+          <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Fragment shader source"></textarea>
+        </div>
+      </div>
+      <footer class="pane-status" id="status" role="status">
+        <span class="status-text" id="status-text"></span>
+        <span class="status-note" id="status-note"></span>
+      </footer>
     </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
