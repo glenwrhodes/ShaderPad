@@ -28,6 +28,15 @@ describe("PRESETS", () => {
     }
   });
 
+  // Measured: the pane shows 36 full lines at 1920x1080; 34 leaves two lines of headroom.
+  it("keeps every preset within 34 lines so it reads without scrolling at 1080px tall", () => {
+    const long = PRESETS.flatMap((p) => {
+      const lines = p.source.split("\n").length;
+      return lines > 34 ? [`${p.id} (${lines})`] : [];
+    });
+    expect(long).toEqual([]);
+  });
+
   it("finds presets by id", () => {
     expect(findPreset("plasma")?.name).toBe("Plasma");
     expect(findPreset("nope")).toBeUndefined();

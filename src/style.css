@@ -244,3 +244,14 @@ body {
 .pane-status.fail .status-text::before {
   color: #ff5c5c;
 }
+
+/* No ligatures in code: fonts like Cascadia Code draw GLSL's "/=" as "≠" and "<=" as "≤",
+   which reads as different code. Set on each code element, after its `font` shorthand
+   (which resets ligatures), because form controls don't inherit font settings. */
+#code,
+.backdrop-inner,
+.gutter-inner,
+.pane-header-code {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}

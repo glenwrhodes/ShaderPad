@@ -8,7 +8,7 @@ import { openApp } from "./headless.mjs";
 
 const dir = process.argv[2] ?? tmpdir();
 // Points on the picture, right of the code pane.
-const PROBES = { p1: [760, 120], p2: [1000, 300], p3: [1200, 600], p4: [900, 520] };
+const PROBES = { p1: [760, 120], p2: [1000, 300], p3: [1200, 600], p4: [900, 520], p5: [850, 330] };
 
 const checks = [];
 const check = (name, pass, detail) => checks.push({ name, pass: Boolean(pass), ...(detail !== undefined && { detail }) });
@@ -53,8 +53,11 @@ try {
   for (const [mx, my] of [[980, 380], [820, 230]]) {
     await page.mouse.move(mx, my);
     await page.waitForTimeout(150);
+    // The mouse sits on a pixel boundary and pixel centres are at +0.5, so pixels mx-71 and
+    // mx+70 (and rows my-71, my+70) are all exactly 70.5px from it. Steep rings make even a
+    // 1px difference in distance visible, so the probes must be truly symmetric.
     const r = 70;
-    const s = await app.sample(await page.screenshot(), { left: [mx - r, my], right: [mx + r, my], up: [mx, my - r], down: [mx, my + r], off: [mx + 37, my + 11] });
+    const s = await app.sample(await page.screenshot(), { left: [mx - r - 1, my], right: [mx + r, my], up: [mx, my - r - 1], down: [mx, my + r], off: [mx + 37, my + 11] });
     const ring = [s.left, s.right, s.up, s.down];
     const same = ring.every((c) => c.every((v, i) => Math.abs(v - ring[0][i]) <= 6));
     check(`ripples: rings are centred on the mouse at (${mx}, ${my})`, same, s);
